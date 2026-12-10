@@ -2,7 +2,9 @@
 
 無穿戴 AR 小遊戲：用**手指槍**瞄準喪屍、**上身閃避**攻擊，同時用 MediaPipe 面部模型量度你嘅**情緒反應**，全程記錄成 CSV 俾報告用。
 
-只用一個普通網絡鏡頭，冇手掣、冇感應器、冇 VR 頭盔。Python + OpenCV + Pygame + MediaPipe，1280×720 @ 30 FPS。
+只在一個普通網絡鏡頭前**企喺書枱邊**就玩得，冇手掣、冇感應器、冇 VR 頭盔。Python + OpenCV + Pygame + MediaPipe，1280×720 @ 30 FPS。
+
+> **想即刻玩？** 唔想裝 Python 都可以：[**lukaslau0123-ux.github.io/AR-Zombie-Siege**](https://lukaslau0123-ux.github.io/AR-Zombie-Siege/) —— 瀏覽器版跑同一套手勢邏輯，開網頁就玩，模型同 WASM 全部內附。
 
 ```
 鏡頭畫面 ──► hand_control.py  手指槍瞄準 / 開火 / 換彈
