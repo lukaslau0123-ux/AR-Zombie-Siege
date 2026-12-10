@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>AR 喪屍圍城 — 多方向體感閃避與情緒遙測</title>
+<meta name="description" content="上半身沉浸式 AR 喪屍圍城：融合多方向體感閃避與事件觸發式面部情緒分析的無穿戴射擊系統（瀏覽器版）">
+<link rel="stylesheet" href="./css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23101418'/%3E%3Ccircle cx='11' cy='13' r='3' fill='%23ff6a5a'/%3E%3Ccircle cx='21' cy='13' r='3' fill='%23ff6a5a'/%3E%3Crect x='11' y='21' width='10' height='3' fill='%238d3b2e'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ══════════ 頂欄：品牌 · 狀態 · 隱私 ══════════ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div class="brand-text">
+      <b>AR 喪屍圍城</b>
+      <small>Upper-Body Immersive Zombie Siege</small>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="state-chip" id="state-chip" data-state="idle" role="status" aria-live="polite">
+      <i aria-hidden="true"></i><span id="state-text">待機</span>
+    </span>
+    <span class="privacy"><span class="dot" aria-hidden="true"></span>本機推論 · 影像不上傳</span>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- ══════════ 主舞台 ══════════ -->
+  <main id="stage">
+    <div id="canvas-wrap">
+      <video id="cam" playsinline muted autoplay hidden></video>
+      <canvas id="game" width="1280" height="720" aria-label="遊戲畫面"></canvas>
+
+      <!-- 啟動遮罩 -->
+      <div id="overlay" class="overlay">
+        <div class="overlay-inner">
+          <p class="kicker">MediaPipe Tasks · Hand / Pose / Face</p>
+
+          <h1 class="title">
+            <span class="title-main">AR 喪屍圍城</span>
+            <span class="title-sub">多方向體感閃避 × 事件觸發式情緒遙測 × 無穿戴</span>
+          </h1>
+
+          <div class="progress">
+            <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+            <span id="progress-text" class="progress-text">初始化…</span>
+          </div>
+
+          <div id="status" class="status" data-kind="info">正在初始化…</div>
+
+          <div class="actions">
+            <button id="btn-start" class="btn btn-primary" disabled>開始遊戲</button>
+            <button id="btn-sim" class="btn">模擬模式（無鏡頭）</button>
+          </div>
+
+          <ul class="quick-keys">
+            <li><kbd>食指</kbd>瞄準</li>
+            <li><kbd>拇指下壓</kbd>開火</li>
+            <li><kbd>手掌上揮</kbd>換彈</li>
+            <li class="sep" aria-hidden="true"></li>
+            <li><span class="kbd-group"><kbd>A</kbd><kbd>D</kbd></span>傾身</li>
+            <li><kbd>S</kbd>下蹲</li>
+            <li><kbd>P</kbd>暫停</li>
+            <li><kbd>H</kbd>隱藏介面</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 控制列 -->
+    <div id="controls" class="console">
+      <div class="console-group">
+        <button id="btn-pause" class="btn" disabled>暫停</button>
+        <button id="btn-restart" class="btn">重開</button>
+        <button id="btn-cam" class="btn btn-text">停止鏡頭</button>
+      </div>
+
+      <span class="console-sep" aria-hidden="true"></span>
+
+      <div class="console-group toggles">
+        <label class="switch"><input type="checkbox" id="chk-debug"><span>骨架／判定框</span></label>
+        <label class="switch"><input type="checkbox" id="chk-audio" checked><span>音效</span></label>
+        <label class="switch"><input type="checkbox" id="chk-telemetry" checked><span>情緒遙測</span></label>
+      </div>
+
+      <div class="console-group console-end">
+        <button id="btn-export" class="btn btn-line">匯出 CSV</button>
+        <button id="btn-json" class="btn btn-text">JSON</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════════ 側欄 ══════════ -->
+  <aside id="side">
+
+    <section class="rail-block">
+      <div class="rail-head">
+        <h2>本局數據</h2>
+        <span class="hint" id="stats-hint">即時</span>
+      </div>
+      <div id="hud-summary" class="stat-grid" aria-live="off">
+        <div class="stat"><span class="stat-k">命中率</span><b class="stat-v">0%</b></div>
+        <div class="stat"><span class="stat-k">爆頭</span><b class="stat-v">0</b></div>
+        <div class="stat"><span class="stat-k">閃避</span><b class="stat-v">0</b></div>
+        <div class="stat"><span class="stat-k">擊殺</span><b class="stat-v">0</b></div>
+        <div class="stat"><span class="stat-k">事件</span><b class="stat-v">0</b></div>
+        <div class="stat"><span class="stat-k">最高連擊</span><b class="stat-v">0</b></div>
+      </div>
+    </section>
+
+    <section class="rail-block" id="summary-card">
+      <div class="rail-head">
+        <h2 id="summary-title">本局結算</h2>
+        <span class="hint">結束後更新</span>
+      </div>
+      <div id="summary-box" class="summary-box">
+        <p class="empty">打完一局，這裡會有完整數據。</p>
+      </div>
+    </section>
+
+    <section class="rail-block">
+      <div class="rail-head"><h2>操作</h2></div>
+      <dl class="keys">
+        <div><dt>瞄準</dt><dd>舉起食指，畫面跟著手走</dd></div>
+        <div><dt>開火</dt><dd>拇指下壓（或滑鼠左鍵）</dd></div>
+        <div><dt>換彈</dt><dd>手掌向上揮</dd></div>
+        <div><dt>閃避</dt><dd>身體傾斜 / 下蹲 / 扭腰</dd></div>
+        <div><dt>校準</dt><dd>站直靜止 1.5 秒</dd></div>
+      </dl>
+    </section>
+
+    <details class="rail-block acc">
+      <summary>核心技術主張</summary>
+      <ol class="claims">
+        <li><b>多方向連續軌跡</b>：喪屍在世界座標 (x, y, z) 沿二次貝茲曲線逼近，每幀經透視投影得到螢幕位置與縮放，<em>不做左／中／右三線軌道</em>。逼近感來自真實景深變化 <code>scale = f / z</code>。</li>
+        <li><b>判定 = 所見</b>：玩家受擊框由 Pose 關節投影而來，喪屍爪擊區由該景深的透視包圍盒計算，兩者在同一螢幕像素座標系求交 → 閃避是真的「身體離開」。</li>
+        <li><b>事件觸發式遙測</b>：Face Landmarker 以 ~15Hz 產出 52 維 blendshape，連續寫入環形緩衝，但<em>只在事件發生時</em>切出 [t−250ms, t+1000ms] 窗口統計，並以 EMA 基線做跨受試者正規化。</li>
+        <li><b>零資產</b>：喪屍不預繪貼圖，全由骨架 + 漸層即時繪製；音效由 WebAudio 程序化合成。</li>
+      </ol>
+    </details>
+
+    <details class="rail-block acc">
+      <summary>與提案的差異</summary>
+      <p>提案原訂 <b>Python + OpenCV + Pygame</b> 桌面版；本實作為 <b>純前端 HTML/JS</b>，同一組 MediaPipe Tasks 在瀏覽器本機推論。好處是<strong>零安裝、可分享連結、跨平台</strong>；代價是需要 HTTPS 或 localhost 才能取得鏡頭。</p>
+      <table class="mini-table">
+        <thead><tr><th>面向</th><th>Python 版</th><th>本 HTML 版</th></tr></thead>
+        <tbody>
+          <tr><td>安裝</td><td>需 Python + 依賴</td><td>開啟網址即可</td></tr>
+          <tr><td>推論</td><td>CPU（OpenCV）</td><td>WebGL GPU，可回退 WASM CPU</td></tr>
+          <tr><td>渲染</td><td>Pygame 2D</td><td>Canvas 2D + 透視投影</td></tr>
+          <tr><td>資料落地</td><td>本機 CSV</td><td>瀏覽器下載 CSV / JSON</td></tr>
+          <tr><td>分享</td><td>打包 exe</td><td>一條 URL</td></tr>
+        </tbody>
+      </table>
+    </details>
+
+    <details class="rail-block acc">
+      <summary>倫理與效度聲明</summary>
+      <p>「驚嚇／緊張／愉悅指數」是<strong>面部動作單元強度的估計值</strong>，不是情緒的真實量測，情緒標籤僅為便於閱讀的操作性命名。影像處理全在瀏覽器本機完成，<strong>不上傳任何影像或生物特徵</strong>，匯出的 CSV 亦只含數值指標與事件時間戳。</p>
+      <p class="dim">用於研究或教學時，請先取得受試者知情同意，並說明資料用途與保存期限。</p>
+    </details>
+
+    <details class="rail-block acc">
+      <summary>檔案結構</summary>
+      <pre class="tree">APAI_project/
+├─ index.html          本頁
+├─ css/style.css       介面樣式
+├─ js/
+│  ├─ config.js        參數中心
+│  ├─ util.js          數學與時間工具
+│  ├─ proj.js          世界→螢幕透視投影
+│  ├─ tracker.js       MediaPipe 三模型封裝
+│  ├─ gesture.js       手指槍 → 輸入
+│  ├─ body.js          上半身姿態 → 受擊框
+│  ├─ zombies.js       喪屍行為與波次
+│  ├─ render.js        全部視覺輸出
+│  ├─ telemetry.js     情緒遙測與 CSV
+│  ├─ audio.js         程序化音效
+│  ├─ main.js          啟動裝配
+│  └─ game.js          狀態機與主循環
+├─ assets/models/      三個 .task 模型
+├─ vendor/tasks-vision/ WASM 執行環境
+└─ serve.js / start.bat 本地靜態伺服器</pre>
+    </details>
+
+  </aside>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

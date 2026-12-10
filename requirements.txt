@@ -1,0 +1,24 @@
+# APAI AR 喪屍圍城 —— Python 依賴
+# 安裝：pip install -r requirements.txt
+# 版本為本機實測可用的組合（Python 3.12 / Windows 11），見 README 的環境說明。
+
+# --- 核心：鏡頭 + 手勢/姿態/表情關鍵點 ---
+opencv-python>=4.10,<6
+mediapipe>=1.3,<2
+
+# --- 遊戲層 ---
+pygame>=2.6,<3
+
+# --- 數據記錄 / 分析（情緒時間軸、成績表、匯出 CSV）---
+pandas>=2.2
+numpy>=1.26
+
+# 注意：
+# 1. opencv-python 與 opencv-contrib-python 都提供 cv2 模組，兩者同時裝會互相覆蓋。
+#    本機實測的組合是 opencv-python 4.10 + opencv-contrib-python 5.1（cv2.__version__
+#    顯示 5.1.0），兩者都能跑。建議環境只保留其中一個，避免版本混亂。
+# 2. mediapipe 1.x 已移除舊的 mp.solutions API，本專案統一用
+#    mediapipe.tasks.python.vision 的 Tasks API（models.py 已封裝）。
+# 3. 模型檔（.task）唔需要手動下載：python models.py 會自動抓官方檔案到 models/。
+# 4. 本機 GPU delegate 初始化失敗（ImageCloneCalculator: GPU processing is disabled），
+#    所以全部模型行 CPU delegate；唔需要額外安裝 CUDA / cuDNN。

@@ -1,0 +1,53 @@
+# ── 系統／暫存 ────────────────────────────────
+__pycache__/
+*.py[cod]
+_tmp/
+_pip_target/
+_shots/
+.venv/
+venv/
+
+# ── 開發過程產物：AI agent 臨時探針腳本、日誌、截圖、錄影 ──
+_*.py
+_*.txt
+_*.log
+_*.mjs
+_*.html
+_*.csv
+_*.png
+_*.mp4
+_*.npy
+*.bak
+*.pyc
+
+# ── 舊備份／版本快照／語音測試素材 ──────────
+_backup_*/
+_cmp/
+_voice_test/
+_voice_test2/
+_voice_neg/
+
+# ── 執行期輸出 ────────────────────────────────
+emotion.csv
+fire_test_results.csv
+
+# ── 大型模型（README 有下載方法；Python 會自動由 assets/models 複製）──
+models/*.tflite
+models/*.litertlm
+!models/_testdata/
+
+# ── 內部文件（不對外）────────────────────────
+製作分析與分工.html
+Project_提案_*.docx
+agent_prompts.md
+修改報告_*.md
+
+# ── 作業系統 ──────────────────────────────────
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ── 編輯器 ────────────────────────────────────
+.vscode/
+.idea/
+*.swp
